@@ -1,5 +1,3 @@
-import React from 'react';
-
 function PopupWithForm({
   name,
   title,
@@ -11,8 +9,16 @@ function PopupWithForm({
   onSubmit,
   children,
 }) {
+  function handleOverlayClick(evt) {
+    if (evt.target === evt.currentTarget) {
+      onClose();
+    }
+  }
+
   return (
-    <div className={`modal modal-${name} ${isOpen ? 'modal_active' : ''}`}>
+    <div
+      className={`modal modal-${name} ${isOpen ? 'modal_active' : ''}`}
+      onClick={handleOverlayClick}>
       <div className="modal__container">
         <h2 className="modal__title">{title}</h2>
         <form className={`modal__form modal__form_${name}`} name={formName} onSubmit={onSubmit}>
@@ -21,7 +27,12 @@ function PopupWithForm({
             {formSubmitText}
           </button>
         </form>
-        <button className={`modal__close-button modal__close_${name}`} onClick={onClose} />
+        <button
+          type="button"
+          className={`modal__close-button modal__close_${name}`}
+          onClick={onClose}
+          aria-label="Close"
+        />
       </div>
     </div>
   );

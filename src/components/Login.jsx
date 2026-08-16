@@ -1,12 +1,12 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, Navigate } from 'react-router';
 
-function Login(props) {
-  const [inputs, setInputs] = React.useState({});
+function Login({ isLoggedIn, isAuthChecked, onSubmit }) {
+  const [inputs, setInputs] = useState({});
 
   function handleSubmit(e) {
     e.preventDefault();
-    props.onSubmit({
+    onSubmit({
       email: inputs.email,
       password: inputs.password,
     });
@@ -19,9 +19,13 @@ function Login(props) {
     });
   }
 
-  React.useEffect(() => {
+  useEffect(() => {
     setInputs({});
-  }, [props.isLoggedIn]);
+  }, [isLoggedIn]);
+
+  if (isAuthChecked && isLoggedIn) {
+    return <Navigate to="/" replace />;
+  }
 
   return (
     <div className="auth">
@@ -35,6 +39,7 @@ function Login(props) {
           minLength="2"
           value={inputs.email || ''}
           onChange={handleInputChange}
+          autoComplete="email"
           required
         />
         <input
@@ -44,6 +49,7 @@ function Login(props) {
           placeholder="Password"
           value={inputs.password || ''}
           onChange={handleInputChange}
+          autoComplete="current-password"
           required
         />
         <button className="modal__form-submit auth__submit" type="submit">

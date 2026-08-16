@@ -1,4 +1,4 @@
-import React from 'react';
+import { useContext } from 'react';
 import edit from '../images/edit.svg';
 import post from '../images/post.svg';
 import Card from './Card';
@@ -13,9 +13,8 @@ function Main({
   onCardLike,
   onCardDelete,
 }) {
-  const cards = React.useContext(CardsContext);
-
-  const currentUser = React.useContext(CurrentUserContext);
+  const cards = useContext(CardsContext);
+  const currentUser = useContext(CurrentUserContext);
 
   return (
     <main className="main__container">
@@ -23,14 +22,23 @@ function Main({
         <div className="profile__container-left">
           <img className="profile__img" src={currentUser.avatar} alt="Profile avatar" />
           <div className="profile__overlay">
-            <span onClick={onEditAvatarClick} className="profile__img-button"></span>
+            <button
+              type="button"
+              onClick={onEditAvatarClick}
+              className="profile__img-button"
+              aria-label="Edit profile photo"
+            />
           </div>
         </div>
         <div className="profile__container-middle">
           <div className="profile__subcontainer-top">
             <h1 className="profile__name">{currentUser.name}</h1>
-            <button className="profile__edit-button" onClick={onEditProfileClick}>
-              <img className="profile__edit-icon" src={edit} alt="edit button" />
+            <button
+              type="button"
+              className="profile__edit-button"
+              onClick={onEditProfileClick}
+              aria-label="Edit profile">
+              <img className="profile__edit-icon" src={edit} alt="" />
             </button>
           </div>
           <div className="profile__subcontainer-bottom">
@@ -38,8 +46,12 @@ function Main({
           </div>
         </div>
         <div className="profile__container-right">
-          <button className="profile__post-button" onClick={onAddPlaceClick}>
-            <img className="profile__post-icon" src={post} alt="post button" />
+          <button
+            type="button"
+            className="profile__post-button"
+            onClick={onAddPlaceClick}
+            aria-label="Add new place">
+            <img className="profile__post-icon" src={post} alt="" />
           </button>
         </div>
       </section>

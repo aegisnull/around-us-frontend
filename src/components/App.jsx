@@ -1,5 +1,5 @@
-import { React, useEffect, useState } from 'react';
-import { Route, Routes, useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { Navigate, Route, Routes, useNavigate } from 'react-router';
 import Header from './Header';
 import Main from './Main';
 import Footer from './Footer';
@@ -19,6 +19,7 @@ import InfoTooltip from './InfoTooltip';
 function App() {
   const [cards, setCards] = useState([]);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isAuthChecked, setIsAuthChecked] = useState(false);
   const [isEditProfilePopupOpen, setIsEditProfilePopupOpen] = useState(false);
   const [isAddPlacePopupOpen, setIsAddPlacePopupOpen] = useState(false);
   const [isEditAvatarPopupOpen, setIsEditAvatarPopupOpen] = useState(false);
@@ -29,20 +30,27 @@ function App() {
   const [userEmail, setEmail] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
 
-  const history = useNavigate();
+  const navigate = useNavigate();
+
+  const closeAllPopups = useCallback(() => {
+    setIsEditAvatarPopupOpen(false);
+    setIsEditProfilePopupOpen(false);
+    setIsAddPlacePopupOpen(false);
+    setIsImagePopupOpen(false);
+    setIsInfoTooltipOpen(false);
+    setSelectedCard({});
+  }, []);
 
   function handleCardLike(card) {
-    // Verifica una vez más si a esta tarjeta ya le han dado like
-    const isLiked = card.likes.some((i) => i._id === currentUser._id);
+    const isLiked = card.likes.some((like) => like._id === currentUser._id);
 
-    // Envía una petición a la API y obtén los datos actualizados de la tarjeta
     api
       .changeLikeCardStatus(card._id, !isLiked)
       .then((newCard) => {
         setCards((state) => state.map((c) => (c._id === card._id ? newCard : c)));
       })
       .catch((err) => {
-        console.log(err);
+        console.error(err);
       });
   }
 
@@ -53,7 +61,7 @@ function App() {
         setCards((state) => state.filter((c) => c._id !== card._id));
       })
       .catch((err) => {
-        console.log(err);
+        console.error(err);
       });
   }
 
@@ -74,55 +82,49 @@ function App() {
     setIsAddPlacePopupOpen(true);
   }
 
-  function closeAllPopups() {
-    setIsEditAvatarPopupOpen(false);
-    setIsEditProfilePopupOpen(false);
-    setIsAddPlacePopupOpen(false);
-    setIsImagePopupOpen(false);
-    setIsInfoTooltipOpen(false);
-    setSelectedCard({});
-  }
-
-  function handleUpdateUser(name, about) {
+  function handleUpdateUser(userData) {
     api
-      .setUserInfo(name, about)
+      .setUserInfo(userData)
       .then((res) => {
         setCurrentUser(res);
         closeAllPopups();
       })
-      .catch(() => {
-        console.log('Error. La solicitud ha fallado');
+      .catch((err) => {
+        console.error(err);
       });
   }
 
-  function handleUpdateAvatar(avatar) {
+  function handleUpdateAvatar(avatarData) {
     api
-      .setUserAvatar(avatar)
+      .setUserAvatar(avatarData)
       .then((res) => {
         setCurrentUser(res);
         closeAllPopups();
       })
-      .catch(() => {
-        console.log('Error. La solicitud ha fallado');
+      .catch((err) => {
+        console.error(err);
       });
   }
 
-  function handleAddPlaceSubmit(name, link) {
+  function handleAddPlaceSubmit(cardData) {
     api
-      .addCard(name, link)
+      .addCard(cardData)
       .then((newCard) => {
-        setCards([newCard, ...cards]);
+        setCards((state) => [newCard, ...state]);
         closeAllPopups();
       })
-      .catch(() => {
-        console.log('Error. La solicitud ha fallado');
+      .catch((err) => {
+        console.error(err);
       });
   }
 
   function handleLogout() {
     localStorage.removeItem('jwt');
     setIsLoggedIn(false);
-    history('/login');
+    setEmail('');
+    setCurrentUser({});
+    setCards([]);
+    navigate('/signin');
   }
 
   function handleLogin(userData) {
@@ -132,12 +134,12 @@ function App() {
         localStorage.setItem('jwt', user.token);
         setIsLoggedIn(true);
         setEmail(userData.email);
-        history('/');
+        navigate('/');
       })
       .catch((err) => {
         setIsSuccess(false);
         setIsInfoTooltipOpen(true);
-        console.log(err);
+        console.error(err);
       });
   }
 
@@ -145,14 +147,15 @@ function App() {
     auth
       .register(userData)
       .then((user) => {
-        if (user.data._id) {
+        if (user?.data?._id) {
           setIsSuccess(true);
-          history('signin');
+          navigate('/signin');
         } else {
           setIsSuccess(false);
         }
       })
-      .catch(() => {
+      .catch((err) => {
+        console.error(err);
         setIsSuccess(false);
       })
       .finally(() => {
@@ -161,68 +164,64 @@ function App() {
   }
 
   useEffect(() => {
-    api
-      .getInitialCards()
-      .then((data) => {
-        setCards(data);
+    if (!isLoggedIn) {
+      return;
+    }
+
+    Promise.all([api.getUserInfo(), api.getInitialCards()])
+      .then(([user, initialCards]) => {
+        setCurrentUser(user);
+        setCards(initialCards);
       })
-      .catch(() => {
-        console.log('Error. La solicitud ha fallado');
+      .catch((err) => {
+        console.error(err);
       });
-  }, []);
+  }, [isLoggedIn]);
+
+  const isAnyPopupOpen =
+    isEditAvatarPopupOpen ||
+    isEditProfilePopupOpen ||
+    isAddPlacePopupOpen ||
+    isImagePopupOpen ||
+    isInfoTooltipOpen;
 
   useEffect(() => {
-    api
-      .getUserInfo()
-      .then((res) => {
-        setCurrentUser(res);
-      })
-      .catch(() => {
-        console.log('Error. La solicitud ha fallado');
-      });
-  }, []);
+    if (!isAnyPopupOpen) {
+      return undefined;
+    }
 
-  useEffect(() => {
-    const closeByEscape = (e) => {
-      if (e.key === 'Escape') {
+    const closeByEscape = (evt) => {
+      if (evt.key === 'Escape') {
         closeAllPopups();
       }
     };
 
     document.addEventListener('keydown', closeByEscape);
-
     return () => document.removeEventListener('keydown', closeByEscape);
-  }, []);
-
-  useEffect(() => {
-    const closeByClick = (e) => {
-      if (e.target.classList.contains('modal_active')) {
-        closeAllPopups();
-      }
-    };
-
-    document.addEventListener('click', closeByClick);
-
-    return () => document.removeEventListener('click', closeByClick);
-  }, []);
+  }, [isAnyPopupOpen, closeAllPopups]);
 
   useEffect(() => {
     const jwt = localStorage.getItem('jwt');
-    if (jwt) {
-      auth
-        .validateToken(jwt)
-        .then((res) => {
-          if (res) {
-            setEmail(res.data.email);
-            setIsLoggedIn(true);
-            history('/');
-          }
-        })
-        .catch((err) => {
-          console.log(err);
-        });
+    if (!jwt) {
+      setIsAuthChecked(true);
+      return;
     }
-    // eslint-disable-next-line
+
+    auth
+      .validateToken(jwt)
+      .then((res) => {
+        if (res) {
+          setEmail(res.data.email);
+          setIsLoggedIn(true);
+        }
+      })
+      .catch((err) => {
+        localStorage.removeItem('jwt');
+        console.error(err);
+      })
+      .finally(() => {
+        setIsAuthChecked(true);
+      });
   }, []);
 
   return (
@@ -234,7 +233,7 @@ function App() {
             <Route
               path="/"
               element={
-                <ProtectedRoute isLoggedIn={isLoggedIn}>
+                <ProtectedRoute isLoggedIn={isLoggedIn} isAuthChecked={isAuthChecked}>
                   <Main
                     onEditProfileClick={handleEditProfileClick}
                     onAddPlaceClick={handleAddPlaceClick}
@@ -244,13 +243,36 @@ function App() {
                     onCardDelete={handleCardDelete}
                   />
                 </ProtectedRoute>
-              }></Route>
+              }
+            />
             <Route
               path="/signin"
-              element={<Login isLoggedIn={isLoggedIn} onSubmit={handleLogin} />}></Route>
+              element={
+                <Login
+                  isLoggedIn={isLoggedIn}
+                  isAuthChecked={isAuthChecked}
+                  onSubmit={handleLogin}
+                />
+              }
+            />
             <Route
               path="/signup"
-              element={<Register isSuccess={isSuccess} onSubmit={handleSignup} />}></Route>
+              element={
+                <Register
+                  isLoggedIn={isLoggedIn}
+                  isAuthChecked={isAuthChecked}
+                  isSuccess={isSuccess}
+                  onSubmit={handleSignup}
+                />
+              }
+            />
+            <Route path="/login" element={<Navigate to="/signin" replace />} />
+            <Route
+              path="*"
+              element={
+                isAuthChecked ? <Navigate to={isLoggedIn ? '/' : '/signin'} replace /> : null
+              }
+            />
           </Routes>
         </CardsContext.Provider>
         <Footer />
@@ -270,7 +292,7 @@ function App() {
           onClose={closeAllPopups}
           onUpdateAvatar={handleUpdateAvatar}
         />
-        <InfoTooltip isOpen={isInfoTooltipOpen} onClose={closeAllPopups} isSuccess={isSuccess} />;
+        <InfoTooltip isOpen={isInfoTooltipOpen} onClose={closeAllPopups} isSuccess={isSuccess} />
       </CurrentUserContext.Provider>
     </div>
   );

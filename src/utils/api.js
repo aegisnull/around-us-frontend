@@ -1,3 +1,5 @@
+import { API_BASE_URL, API_TOKEN } from './constants';
+
 export class Api {
   constructor({ baseUrl, headers }) {
     this._baseUrl = baseUrl;
@@ -8,114 +10,63 @@ export class Api {
     if (res.ok) {
       return res.json();
     }
-    return Promise.reject(`Error ${res.status}`);
+    return Promise.reject(new Error(`Error ${res.status}`));
   }
 
-  // GET https://around.nomoreparties.co/v1/groupId/users/me
+  _request(path, { headers, ...options } = {}) {
+    return fetch(`${this._baseUrl}${path}`, {
+      ...options,
+      headers: {
+        ...this._headers,
+        ...headers,
+      },
+    }).then((res) => this._checkResponse(res));
+  }
+
   getUserInfo() {
-    return fetch(`${this._baseUrl}/users/me`, {
-      method: 'GET',
-      headers: this._headers,
-    })
-      .then(this._checkResponse)
-      .then((data) => data)
-      .catch((error) => {
-        console.error(error);
-      });
+    return this._request('/users/me', { method: 'GET' });
   }
 
-  // GET https://around.nomoreparties.co/v1/groupId/cards
   getInitialCards() {
-    return fetch(`${this._baseUrl}/cards`, {
-      method: 'GET',
-      headers: this._headers,
-    })
-      .then(this._checkResponse)
-      .then((data) => data)
-      .catch((error) => {
-        console.error(error);
-      });
+    return this._request('/cards', { method: 'GET' });
   }
 
   changeLikeCardStatus(cardId, isLiked) {
-    return fetch(`${this._baseUrl}/cards/likes/${cardId}`, {
+    return this._request(`/cards/likes/${cardId}`, {
       method: isLiked ? 'PUT' : 'DELETE',
-      headers: this._headers,
-    })
-      .then(this._checkResponse)
-      .then((data) => data)
-      .catch((error) => {
-        console.error(error);
-      });
+    });
   }
 
   deleteCard(cardId) {
-    return fetch(`${this._baseUrl}/cards/${cardId}`, {
-      method: 'DELETE',
-      headers: this._headers,
-    })
-      .then(this._checkResponse)
-      .then((data) => data)
-      .catch((error) => {
-        console.error(error);
-      });
+    return this._request(`/cards/${cardId}`, { method: 'DELETE' });
   }
 
-  // PATCH https://around.nomoreparties.co/v1/groupId/users/me
   setUserInfo({ name, about }) {
-    return fetch(`${this._baseUrl}/users/me`, {
+    return this._request('/users/me', {
       method: 'PATCH',
-      headers: this._headers,
-      body: JSON.stringify({
-        name,
-        about,
-      }),
-    })
-      .then(this._checkResponse)
-      .then((data) => data)
-      .catch((error) => {
-        console.error(error);
-      });
+      body: JSON.stringify({ name, about }),
+    });
   }
 
-  // PATCH https://around.nomoreparties.co/v1/groupId/users/me/avatar
   setUserAvatar({ avatar }) {
-    return fetch(`${this._baseUrl}/users/me/avatar`, {
+    return this._request('/users/me/avatar', {
       method: 'PATCH',
-      headers: this._headers,
-      body: JSON.stringify({
-        avatar,
-      }),
-    })
-      .then(this._checkResponse)
-      .then((data) => data)
-      .catch((error) => {
-        console.error(error);
-      });
+      body: JSON.stringify({ avatar }),
+    });
   }
 
-  // POST https://around.nomoreparties.co/v1/groupId/cards
   addCard({ name, link }) {
-    return fetch(`${this._baseUrl}/cards`, {
+    return this._request('/cards', {
       method: 'POST',
-      headers: this._headers,
-      body: JSON.stringify({
-        name,
-        link,
-      }),
-    })
-      .then(this._checkResponse)
-      .then((data) => data)
-      .catch((error) => {
-        console.error(error);
-      });
+      body: JSON.stringify({ name, link }),
+    });
   }
 }
 
 const api = new Api({
-  baseUrl: 'https://around.nomoreparties.co/v1/cohort-1-es',
+  baseUrl: API_BASE_URL,
   headers: {
-    authorization: 'e7cf5ec1-f874-45f0-bd41-d890ac5955db',
+    authorization: API_TOKEN,
     'Content-Type': 'application/json',
   },
 });

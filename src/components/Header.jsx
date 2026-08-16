@@ -1,8 +1,7 @@
-import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router';
 import logo from '../images/logo.svg';
 
-function Header(props) {
+function Header({ isLoggedIn, userEmail, handleLogout }) {
   const currentPath = useLocation().pathname;
   const linkTo = currentPath === '/signup' ? '/signin' : '/signup';
   const linkText = currentPath === '/signin' ? 'Sign up' : 'Log in';
@@ -14,12 +13,15 @@ function Header(props) {
           <img className="header__logo" src={logo} alt="Logo Around" />
         </Link>
         <nav className="header__nav">
-          {props.isLoggedIn ? (
+          {isLoggedIn ? (
             <>
-              <p className="header__auth">{props.userEmail}</p>
-              <Link to="/signin" className="header__auth" onClick={props.handleLogout}>
+              <p className="header__auth">{userEmail}</p>
+              <button
+                type="button"
+                className="header__auth header__auth_button"
+                onClick={handleLogout}>
                 Log out
-              </Link>
+              </button>
             </>
           ) : (
             <Link to={linkTo} className="header__auth">
