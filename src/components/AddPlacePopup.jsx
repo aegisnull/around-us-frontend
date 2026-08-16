@@ -1,9 +1,9 @@
-import React from 'react';
+import { useEffect, useState } from 'react';
 import PopupWithForm from './PopupWithForm';
 
 function AddPlacePopup({ isOpen, onClose, onAddPlaceSubmit }) {
-  const [pictureName, setPictureName] = React.useState('');
-  const [pictureLink, setPictureLink] = React.useState('');
+  const [pictureName, setPictureName] = useState('');
+  const [pictureLink, setPictureLink] = useState('');
 
   function handlePictureNameChange(e) {
     setPictureName(e.target.value);
@@ -21,7 +21,7 @@ function AddPlacePopup({ isOpen, onClose, onAddPlaceSubmit }) {
     });
   }
 
-  React.useEffect(() => {
+  useEffect(() => {
     setPictureName('');
     setPictureLink('');
   }, [isOpen]);
@@ -39,11 +39,12 @@ function AddPlacePopup({ isOpen, onClose, onAddPlaceSubmit }) {
       <input
         className="modal__input modal__profile-cardtitle"
         id="new-place-title"
+        name="name"
         type="text"
         placeholder="Título"
         minLength="2"
         maxLength="30"
-        value={pictureName || ''}
+        value={pictureName}
         onChange={handlePictureNameChange}
         required
       />
@@ -53,9 +54,10 @@ function AddPlacePopup({ isOpen, onClose, onAddPlaceSubmit }) {
       <input
         className="modal__input modal__profile-cardurl"
         id="new-place-url"
+        name="link"
         type="url"
-        placeholder="Enlace a la imágen"
-        value={pictureLink || ''}
+        placeholder="Enlace a la imagen"
+        value={pictureLink}
         onChange={handlePictureLinkChange}
         required
       />

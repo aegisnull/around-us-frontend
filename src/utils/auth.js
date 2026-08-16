@@ -1,50 +1,37 @@
 import { Api } from './api';
+import { AUTH_BASE_URL } from './constants';
 
 class Auth extends Api {
   register(user) {
-    return fetch(`${this._baseUrl}/signup`, {
-      headers: this._headers,
+    return this._request('/signup', {
       method: 'POST',
       body: JSON.stringify({
         email: user.email,
         password: user.password,
       }),
-    })
-      .then(this._checkResponse)
-      .catch((error) => {
-        console.error(error);
-      });
+    });
   }
 
   authenticate(user) {
-    return fetch(`${this._baseUrl}/signin`, {
-      headers: this._headers,
+    return this._request('/signin', {
       method: 'POST',
       body: JSON.stringify({
         email: user.email,
         password: user.password,
       }),
-    })
-      .then(this._checkResponse)
-      .catch((error) => {
-        console.error(error);
-      });
+    });
   }
 
   validateToken(token) {
-    return fetch(`${this._baseUrl}/users/me`, {
-      headers: { ...this._headers, Authorization: `Bearer ${token}` },
+    return this._request('/users/me', {
       method: 'GET',
-    })
-      .then(this._checkResponse)
-      .catch((error) => {
-        console.error(error);
-      });
+      headers: { Authorization: `Bearer ${token}` },
+    });
   }
 }
 
 const auth = new Auth({
-  baseUrl: 'https://register.nomoreparties.co',
+  baseUrl: AUTH_BASE_URL,
   headers: { 'Content-Type': 'application/json' },
 });
 

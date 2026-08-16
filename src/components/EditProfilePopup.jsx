@@ -1,19 +1,16 @@
-import React from 'react';
+import { useContext, useEffect, useState } from 'react';
 import PopupWithForm from './PopupWithForm';
 import CurrentUserContext from '../contexts/CurrentUserContext';
 
 function EditProfilePopup({ isOpen, onClose, onUpdateUser }) {
-  // Suscripción al contexto
-  const currentUser = React.useContext(CurrentUserContext);
-  const [name, setName] = React.useState('');
-  const [description, setDescription] = React.useState('');
+  const currentUser = useContext(CurrentUserContext);
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
 
-  // Después de cargar el usuario actual desde la API
-  // sus datos serán usados en componentes gestionados.
-  React.useEffect(() => {
-    setName(currentUser.name);
-    setDescription(currentUser.about);
-  }, [currentUser]);
+  useEffect(() => {
+    setName(currentUser.name || '');
+    setDescription(currentUser.about || '');
+  }, [currentUser, isOpen]);
 
   function handleNameChange(e) {
     setName(e.target.value);
@@ -44,8 +41,9 @@ function EditProfilePopup({ isOpen, onClose, onUpdateUser }) {
       <input
         className="modal__input modal__profile-name"
         id="edit-profile-name"
+        name="name"
         type="text"
-        value={name || ''}
+        value={name}
         minLength="2"
         maxLength="40"
         onChange={handleNameChange}
@@ -57,8 +55,9 @@ function EditProfilePopup({ isOpen, onClose, onUpdateUser }) {
       <input
         className="modal__input modal__profile-title"
         id="edit-profile-title"
+        name="about"
         type="text"
-        value={description || ''}
+        value={description}
         minLength="2"
         maxLength="200"
         onChange={handleDescriptionChange}

@@ -1,8 +1,9 @@
-import React from 'react';
+import { useEffect, useRef } from 'react';
 import PopupWithForm from './PopupWithForm';
 
 function EditAvatarPopup({ isOpen, onClose, onUpdateAvatar }) {
-  const avatarRef = React.useRef();
+  const avatarRef = useRef();
+
   function handleSubmit(e) {
     e.preventDefault();
     onUpdateAvatar({
@@ -10,8 +11,10 @@ function EditAvatarPopup({ isOpen, onClose, onUpdateAvatar }) {
     });
   }
 
-  React.useEffect(() => {
-    avatarRef.current.value = '';
+  useEffect(() => {
+    if (avatarRef.current) {
+      avatarRef.current.value = '';
+    }
   }, [isOpen]);
 
   return (
@@ -27,6 +30,7 @@ function EditAvatarPopup({ isOpen, onClose, onUpdateAvatar }) {
       <input
         className="modal__input modal__profile-url"
         id="new-profile-url"
+        name="avatar"
         type="url"
         ref={avatarRef}
         placeholder="URL de la imagen"

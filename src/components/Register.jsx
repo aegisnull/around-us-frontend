@@ -1,12 +1,16 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+'use client';
 
-function Login(props) {
-  const [inputs, setInputs] = React.useState({});
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+
+function Register({ isLoggedIn, isAuthChecked, isSuccess, onSubmit }) {
+  const [inputs, setInputs] = useState({});
+  const router = useRouter();
 
   function handleSubmit(e) {
     e.preventDefault();
-    props.onSubmit({
+    onSubmit({
       email: inputs.email,
       password: inputs.password,
     });
@@ -19,22 +23,32 @@ function Login(props) {
     });
   }
 
-  React.useEffect(() => {
+  useEffect(() => {
     setInputs({});
-  }, [props.isLoggedIn]);
+  }, [isSuccess]);
+
+  useEffect(() => {
+    if (isAuthChecked && isLoggedIn) {
+      router.replace('/');
+    }
+  }, [isAuthChecked, isLoggedIn, router]);
+
+  if (isAuthChecked && isLoggedIn) {
+    return null;
+  }
 
   return (
     <div className="auth">
       <form className="auth__form" onSubmit={handleSubmit}>
-        <h2 className="modal__title auth__title">Login</h2>
+        <h2 className="modal__title auth__title">Register</h2>
         <input
           className="modal__input auth__input"
           type="email"
           name="email"
           placeholder="Email"
-          minLength="2"
           value={inputs.email || ''}
           onChange={handleInputChange}
+          autoComplete="email"
           required
         />
         <input
@@ -42,19 +56,21 @@ function Login(props) {
           type="password"
           name="password"
           placeholder="Password"
+          minLength="2"
           value={inputs.password || ''}
           onChange={handleInputChange}
+          autoComplete="new-password"
           required
         />
         <button className="modal__form-submit auth__submit" type="submit">
-          Log in
+          Sign up
         </button>
-        <Link to="/signup" className="auth__link">
-          Not a member yet? Sign up here!
+        <Link href="/signin" className="auth__link">
+          Already a member? Log in here!
         </Link>
       </form>
     </div>
   );
 }
 
-export default Login;
+export default Register;
