@@ -1,16 +1,18 @@
-import { Link, useLocation } from 'react-router';
-import logo from '../images/logo.svg';
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
 function Header({ isLoggedIn, userEmail, handleLogout }) {
-  const currentPath = useLocation().pathname;
+  const currentPath = usePathname();
   const linkTo = currentPath === '/signup' ? '/signin' : '/signup';
   const linkText = currentPath === '/signin' ? 'Sign up' : 'Log in';
 
   return (
     <>
       <header className="main__container header">
-        <Link to="/">
-          <img className="header__logo" src={logo} alt="Logo Around" />
+        <Link href="/">
+          <img className="header__logo" src="/images/logo.svg" alt="Logo Around" />
         </Link>
         <nav className="header__nav">
           {isLoggedIn ? (
@@ -24,7 +26,7 @@ function Header({ isLoggedIn, userEmail, handleLogout }) {
               </button>
             </>
           ) : (
-            <Link to={linkTo} className="header__auth">
+            <Link href={linkTo} className="header__auth">
               {linkText}
             </Link>
           )}

@@ -1,6 +1,6 @@
+'use client';
+
 import { useContext } from 'react';
-import edit from '../images/edit.svg';
-import post from '../images/post.svg';
 import Card from './Card';
 import CurrentUserContext from '../contexts/CurrentUserContext';
 import CardsContext from '../contexts/CardsContext';
@@ -38,7 +38,7 @@ function Main({
               className="profile__edit-button"
               onClick={onEditProfileClick}
               aria-label="Edit profile">
-              <img className="profile__edit-icon" src={edit} alt="" />
+              <img className="profile__edit-icon" src="/images/edit.svg" alt="" />
             </button>
           </div>
           <div className="profile__subcontainer-bottom">
@@ -51,7 +51,7 @@ function Main({
             className="profile__post-button"
             onClick={onAddPlaceClick}
             aria-label="Add new place">
-            <img className="profile__post-icon" src={post} alt="" />
+            <img className="profile__post-icon" src="/images/post.svg" alt="" />
           </button>
         </div>
       </section>

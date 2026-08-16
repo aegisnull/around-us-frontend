@@ -1,8 +1,5 @@
-import SuccessMark from '../images/success-mark.svg';
-import FailMark from '../images/failed-mark.svg';
-
 function InfoTooltip({ isOpen, onClose, isSuccess }) {
-  const image = isSuccess ? SuccessMark : FailMark;
+  const image = isSuccess ? '/images/success-mark.svg' : '/images/failed-mark.svg';
   const text = isSuccess
     ? 'Success! You have now been registered.'
     : 'Oops, something went wrong! Please try again.';

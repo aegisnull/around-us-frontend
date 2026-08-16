@@ -1,8 +1,12 @@
+'use client';
+
 import { useEffect, useState } from 'react';
-import { Link, Navigate } from 'react-router';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 function Register({ isLoggedIn, isAuthChecked, isSuccess, onSubmit }) {
   const [inputs, setInputs] = useState({});
+  const router = useRouter();
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -23,8 +27,14 @@ function Register({ isLoggedIn, isAuthChecked, isSuccess, onSubmit }) {
     setInputs({});
   }, [isSuccess]);
 
+  useEffect(() => {
+    if (isAuthChecked && isLoggedIn) {
+      router.replace('/');
+    }
+  }, [isAuthChecked, isLoggedIn, router]);
+
   if (isAuthChecked && isLoggedIn) {
-    return <Navigate to="/" replace />;
+    return null;
   }
 
   return (
@@ -55,7 +65,7 @@ function Register({ isLoggedIn, isAuthChecked, isSuccess, onSubmit }) {
         <button className="modal__form-submit auth__submit" type="submit">
           Sign up
         </button>
-        <Link to="/signin" className="auth__link">
+        <Link href="/signin" className="auth__link">
           Already a member? Log in here!
         </Link>
       </form>

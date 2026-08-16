@@ -6,7 +6,7 @@
   margin-top: 18px;
   background: transparent;
   border: none;
-  background-image: url(../../../images/trash.svg);
+  background-image: url(/images/trash.svg);
   visibility: hidden;
 }
 

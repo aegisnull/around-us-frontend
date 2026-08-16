@@ -1,12 +1,21 @@
-import { Navigate } from 'react-router';
+'use client';
 
-function ProtectedRoute({ isLoggedIn, isAuthChecked, children }) {
-  if (!isAuthChecked) {
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useApp } from '../contexts/AppContext';
+
+function ProtectedRoute({ children }) {
+  const { isLoggedIn, isAuthChecked } = useApp();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (isAuthChecked && !isLoggedIn) {
+      router.replace('/signin');
+    }
+  }, [isAuthChecked, isLoggedIn, router]);
+
+  if (!isAuthChecked || !isLoggedIn) {
     return null;
-  }
-
-  if (!isLoggedIn) {
-    return <Navigate to="/signin" replace />;
   }
 
   return children;

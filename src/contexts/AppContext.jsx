@@ -1,22 +1,23 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Navigate, Route, Routes, useNavigate } from 'react-router';
-import Header from './Header';
-import Main from './Main';
-import Footer from './Footer';
-import EditProfilePopup from './EditProfilePopup';
-import AddPlacePopup from './AddPlacePopup';
-import EditAvatarPopup from './EditAvatarPopup';
-import ImagePopup from './ImagePopup';
+'use client';
+
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import api from '../utils/api';
 import auth from '../utils/auth';
-import CurrentUserContext from '../contexts/CurrentUserContext';
-import CardsContext from '../contexts/CardsContext';
-import Login from './Login';
-import Register from './Register';
-import ProtectedRoute from './ProtectedRoute';
-import InfoTooltip from './InfoTooltip';
+import CurrentUserContext from './CurrentUserContext';
+import CardsContext from './CardsContext';
 
-function App() {
+const AppContext = createContext(null);
+
+export function useApp() {
+  const value = useContext(AppContext);
+  if (!value) {
+    throw new Error('useApp must be used within AppProvider');
+  }
+  return value;
+}
+
+export function AppProvider({ children }) {
   const [cards, setCards] = useState([]);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isAuthChecked, setIsAuthChecked] = useState(false);
@@ -30,7 +31,7 @@ function App() {
   const [userEmail, setEmail] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
 
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const closeAllPopups = useCallback(() => {
     setIsEditAvatarPopupOpen(false);
@@ -124,7 +125,7 @@ function App() {
     setEmail('');
     setCurrentUser({});
     setCards([]);
-    navigate('/signin');
+    router.push('/signin');
   }
 
   function handleLogin(userData) {
@@ -134,7 +135,7 @@ function App() {
         localStorage.setItem('jwt', user.token);
         setIsLoggedIn(true);
         setEmail(userData.email);
-        navigate('/');
+        router.push('/');
       })
       .catch((err) => {
         setIsSuccess(false);
@@ -149,7 +150,7 @@ function App() {
       .then((user) => {
         if (user?.data?._id) {
           setIsSuccess(true);
-          navigate('/signin');
+          router.push('/signin');
         } else {
           setIsSuccess(false);
         }
@@ -224,78 +225,37 @@ function App() {
       });
   }, []);
 
+  const value = {
+    isLoggedIn,
+    isAuthChecked,
+    userEmail,
+    isSuccess,
+    isEditProfilePopupOpen,
+    isAddPlacePopupOpen,
+    isEditAvatarPopupOpen,
+    isImagePopupOpen,
+    isInfoTooltipOpen,
+    selectedCard,
+    handleLogout,
+    handleLogin,
+    handleSignup,
+    handleCardLike,
+    handleCardDelete,
+    handleCardClick,
+    handleEditAvatarClick,
+    handleEditProfileClick,
+    handleAddPlaceClick,
+    handleUpdateUser,
+    handleUpdateAvatar,
+    handleAddPlaceSubmit,
+    closeAllPopups,
+  };
+
   return (
-    <div className="page__content">
-      <CurrentUserContext.Provider value={currentUser}>
-        <Header isLoggedIn={isLoggedIn} userEmail={userEmail} handleLogout={handleLogout} />
-        <CardsContext.Provider value={cards}>
-          <Routes>
-            <Route
-              path="/"
-              element={
-                <ProtectedRoute isLoggedIn={isLoggedIn} isAuthChecked={isAuthChecked}>
-                  <Main
-                    onEditProfileClick={handleEditProfileClick}
-                    onAddPlaceClick={handleAddPlaceClick}
-                    onEditAvatarClick={handleEditAvatarClick}
-                    onCardClick={handleCardClick}
-                    onCardLike={handleCardLike}
-                    onCardDelete={handleCardDelete}
-                  />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/signin"
-              element={
-                <Login
-                  isLoggedIn={isLoggedIn}
-                  isAuthChecked={isAuthChecked}
-                  onSubmit={handleLogin}
-                />
-              }
-            />
-            <Route
-              path="/signup"
-              element={
-                <Register
-                  isLoggedIn={isLoggedIn}
-                  isAuthChecked={isAuthChecked}
-                  isSuccess={isSuccess}
-                  onSubmit={handleSignup}
-                />
-              }
-            />
-            <Route path="/login" element={<Navigate to="/signin" replace />} />
-            <Route
-              path="*"
-              element={
-                isAuthChecked ? <Navigate to={isLoggedIn ? '/' : '/signin'} replace /> : null
-              }
-            />
-          </Routes>
-        </CardsContext.Provider>
-        <Footer />
-        <ImagePopup isOpen={isImagePopupOpen} onClose={closeAllPopups} card={selectedCard} />
-        <EditProfilePopup
-          isOpen={isEditProfilePopupOpen}
-          onClose={closeAllPopups}
-          onUpdateUser={handleUpdateUser}
-        />
-        <AddPlacePopup
-          isOpen={isAddPlacePopupOpen}
-          onClose={closeAllPopups}
-          onAddPlaceSubmit={handleAddPlaceSubmit}
-        />
-        <EditAvatarPopup
-          isOpen={isEditAvatarPopupOpen}
-          onClose={closeAllPopups}
-          onUpdateAvatar={handleUpdateAvatar}
-        />
-        <InfoTooltip isOpen={isInfoTooltipOpen} onClose={closeAllPopups} isSuccess={isSuccess} />
-      </CurrentUserContext.Provider>
-    </div>
+    <CurrentUserContext.Provider value={currentUser}>
+      <CardsContext.Provider value={cards}>
+        <AppContext.Provider value={value}>{children}</AppContext.Provider>
+      </CardsContext.Provider>
+    </CurrentUserContext.Provider>
   );
 }
-
-export default App;
